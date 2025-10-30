@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lingo - English Tutor</title>
+    <style>
+        /* --- 1. General Styling --- */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #f0f4f8;
+            --text-dark: #333;
+            --text-light: #f9f9f9;
+            --bot-bubble: #e9ecef;
+            --user-bubble: #007bff;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--secondary-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- 2. Chat Container --- */
+        #chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 90vh;
+            max-height: 800px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- 3. Chat Header --- */
+        #chat-header {
+            background: linear-gradient(90deg, var(--primary-color), #0056b3);
+            color: var(--text-light);
+            padding: 20px;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            border-bottom: 1px solid #dee2e6;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        #chat-header span {
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        /* --- 4. Message List --- */
+        #message-list {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background-color: var(--bot-bubble);
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-message {
+            background-color: var(--user-bubble);
+            color: var(--text-light);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        /* Styles for bot's markdown response */
+        .bot-message strong {
+            color: #0056b3;
+        }
+        .bot-message pre {
+            background: #222;
+            color: #eee;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .bot-message code {
+            font-family: "Courier New", Courier, monospace;
+        }
+
+        /* --- 5. Typing Indicator --- */
+        #typing-indicator {
+            padding: 0 20px 10px;
+            display: none; /* Hidden by default */
+        }
+        #typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #aaa;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite both;
+        }
+        #typing-indicator span:nth-child(2) { animation-delay: -0.32s; }
+        #typing-indicator span:nth-child(3) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* --- 6. Input Form --- */
+        #chat-form {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid #dee2e6;
+            background-color: #ffffff;
+        }
+
+        #message-input {
+            flex-grow: 1;
+            border: 1px solid #ced4da;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        #message-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        #chat-form button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            margin-left: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #chat-form button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chat-container">
+        <div id="chat-header">
+            Lingo <span>Your AI English Tutor</span>
+        </div>
+        
+        <div id="message-list">
+            </div>
+
+        <div id="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <form id="chat-form">
+            <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off">
+            <button type="submit" aria-label="Send Message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-send-fill" viewBox="0 0 16 16">
+                    <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083l6-15Zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471-.47 1.178Z"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // --- 1. Get DOM Elements ---
+        const messageList = document.getElementById('message-list');
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // --- 2. On Page Load: Get Initial Greeting ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            typingIndicator.style.display = 'block';
+            try {
+                const response = await fetch('/start');
+                const data = await response.json();
+                addMessage('bot', data.response);
+            } catch (error) {
+                console.error('Error starting chat:', error);
+                addMessage('bot', 'Sorry, I can\'t start the chat right now. Please refresh the page.');
+            } finally {
+                typingIndicator.style.display = 'none';
+            }
+        });
+
+        // --- 3. Handle Form Submission (User Sends Message) ---
+        chatForm.addEventListener('submit', async (event) => {
+            event.preventDefault(); // Stop page from reloading
+            
+            const userMessage = messageInput.value.trim();
+            if (userMessage === "") return; // Don't send empty messages
+
+            // Display user's message
+            addMessage('user', userMessage);
+            messageInput.value = ""; // Clear the input field
+            typingIndicator.style.display = 'block'; // Show "Lingo is typing..."
+
+            // Send message to backend and get response
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: userMessage }),
+                });
+
+                const data = await response.json();
+                
+                // Display bot's response
+                addMessage('bot', data.response);
+
+            } catch (error) {
+                console.error('Error sending message:', error);
+                addMessage('bot', 'Sorry, something went wrong. Please try again.');
+            } finally {
+                // Hide "Lingo is typing..."
+                typingIndicator.style.display = 'none';
+            }
+        });
+
+        // --- 4. Helper Function: Add Message to UI ---
+        function addMessage(sender, text) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', `${sender}-message`);
+            
+            // Basic Markdown-to-HTML conversion
+            let formattedText = escapeHTML(text);
+            formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'); // Bold
+            formattedText = formattedText.replace(/\*(.*?)\*/g, '<em>$1</em>'); // Italics
+            formattedText = formattedText.replace(/\n/g, '<br>'); // Newlines
+
+            messageElement.innerHTML = formattedText;
+            messageList.appendChild(messageElement);
+            
+            // Scroll to the newest message
+            messageList.scrollTop = messageList.scrollHeight;
+        }
+
+        // --- 5. Helper Function: Escape HTML to prevent XSS ---
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Environment / secrets
+.env
+.env.*
+api.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging
+*.egg-info/
+/dist/
+/build/
+
+# VS Code
+.vscode/
+
+# Pytest
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database
+*.sqlite3
+
+# Editor folders
+.idea/
+
+# Node (if any)
+node_modules/
+
+# Ignore pip cache
+pip-wheel-metadata/
+
+# Ignore IDE run/debug config
+.run/
